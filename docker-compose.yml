@@ -1,29 +1,80 @@
-services:
- postgres:
-  image: postgres:16-alpine
-  environment: {POSTGRES_USER: insurecore, POSTGRES_PASSWORD: insurecore_dev, POSTGRES_DB: insurecore}
-  ports: ["5438:5432"]
-  volumes: ["insurecore_pg:/var/lib/postgresql/data"]
-  healthcheck: {test: ["CMD-SHELL","pg_isready -U insurecore -d insurecore"], interval: 5s, timeout: 5s, retries: 15}
- redis:
-  image: redis:7-alpine
-  ports: ["6383:6379"]
- api:
-  build: ./apps/api
-  environment:
-   DATABASE_URL: postgresql://insurecore:insurecore_dev@postgres:5432/insurecore?schema=public
-   JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set in root .env}
-   API_PORT: 4005
-   WEB_ORIGIN: http://localhost:3005
-  ports: ["4005:4005"]
-  depends_on: {postgres: {condition: service_healthy}}
- web:
-  build: ./apps/web
-  ports: ["3005:3005"]
-  depends_on: [api]
- analytics:
-  build: ./services/analytics
-  ports: ["8007:8007"]
-volumes:
- insurecore_pg:
+﻿services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: insurecore
+      POSTGRES_PASSWORD: insurecore_dev
+      POSTGRES_DB: insurecore
+    ports:
+      - "5438:5432"
+    volumes:
+      - insurecore_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U insurecore -d insurecore"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+    restart: unless-stopped
 
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6383:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  api:
+    build: ./apps/api
+    environment:
+      DATABASE_URL: postgresql://insurecore:insurecore_dev@postgres:5432/insurecore?schema=public
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set in root .env}
+      API_PORT: 4005
+      WEB_ORIGIN: http://localhost:3005
+    ports:
+      - "4005:4005"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:4005/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    init: true
+    restart: unless-stopped
+
+  web:
+    build: ./apps/web
+    ports:
+      - "3005:3005"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:3005').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    init: true
+    restart: unless-stopped
+
+  analytics:
+    build: ./services/analytics
+    ports:
+      - "8007:8007"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8007/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    init: true
+    restart: unless-stopped
+
+volumes:
+  insurecore_pg:
