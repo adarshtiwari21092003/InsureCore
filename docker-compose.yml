@@ -1,4 +1,4 @@
-﻿services:
+services:
  postgres:
   image: postgres:16-alpine
   environment: {POSTGRES_USER: insurecore, POSTGRES_PASSWORD: insurecore_dev, POSTGRES_DB: insurecore}
@@ -12,7 +12,7 @@
   build: ./apps/api
   environment:
    DATABASE_URL: postgresql://insurecore:insurecore_dev@postgres:5432/insurecore?schema=public
-   JWT_SECRET: ${JWT_SECRET:-local-only-change-me}
+   JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set in root .env}
    API_PORT: 4005
    WEB_ORIGIN: http://localhost:3005
   ports: ["4005:4005"]
