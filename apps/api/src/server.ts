@@ -1,7 +1,7 @@
 import type { Prisma } from "@prisma/client";
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { spec } from "./openapi";
-if (process.env.CF_WORKER !== "true") { require("dotenv").config({ path: "../../.env" }); }import express from "express";import cors from "cors";import helmet from "helmet";import rateLimit from "express-rate-limit";import bcrypt from "bcryptjs";import jwt from "jsonwebtoken";import {z} from "zod";import swaggerUi from "swagger-ui-express";import {prisma} from "./db";import {auth,roles} from "./auth";
+if (process.env.CF_WORKER !== "true") { require("dotenv").config({ path: "../../.env" }); }import express from "express";import cors from "cors";import helmet from "helmet";import rateLimit from "express-rate-limit";import bcrypt from "bcryptjs";import jwt from "jsonwebtoken";import {z} from "zod";import {prisma} from "./db";import {auth,roles} from "./auth";
 const JWT_SECRET=process.env.JWT_SECRET;if(!JWT_SECRET||JWT_SECRET.length<32)throw new Error("JWT_SECRET must be configured with at least 32 characters");const app=express();app.use(helmet());app.use(cors({origin:process.env.WEB_ORIGIN||"http://localhost:3005"}));app.use((req, res, next) => {
   if (!req.is("application/json")) return next();
 
@@ -96,7 +96,10 @@ app.post("/api/v1/integrations/webhooks/:provider",async(req,res)=>{
     return res.status(500).json({error:"Unable to record webhook event"});
   }
 });
-app.get("/health",(_q,r)=>r.json({status:"ok",service:"insurecore-api"}));app.get("/openapi.json",(_q,r)=>r.json(spec));app.use("/api-docs",swaggerUi.serve,swaggerUi.setup(spec));
+app.get("/health",(_q,r)=>r.json({status:"ok",service:"insurecore-api"}));app.get("/openapi.json",(_q,r)=>r.json(spec));if (process.env.CF_WORKER !== "true") {
+  const swaggerUi = require("swagger-ui-express");
+  app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(spec));
+}
 app.post("/api/v1/auth/register",async(req,res)=>{const p=z.object({name:z.string().min(2),email:z.string().email(),password:z.string().min(10)}).safeParse(req.body);if(!p.success)return res.status(400).json({error:"Invalid registration details"});try{const u=await prisma.user.create({data:{...p.data,passwordHash:await bcrypt.hash(p.data.password,12)}});res.status(201).json({id:u.id,email:u.email,role:u.role})}catch{return res.status(409).json({error:"Email already registered"})}});
 app.post("/api/v1/auth/login",async(req,res)=>{const p=z.object({email:z.string().email(),password:z.string()}).safeParse(req.body);if(!p.success)return res.status(400).json({error:"Email and password required"});const u=await prisma.user.findUnique({where:{email:p.data.email}});if(!u||!await bcrypt.compare(p.data.password,u.passwordHash))return res.status(401).json({error:"Invalid email or password"});const token=jwt.sign({id:u.id,role:u.role},JWT_SECRET,{expiresIn:"2h"});res.json({token,user:{id:u.id,name:u.name,role:u.role}})});
 app.get("/api/v1/products",async(_q,r)=>r.json(await prisma.product.findMany({where:{active:true}})));
