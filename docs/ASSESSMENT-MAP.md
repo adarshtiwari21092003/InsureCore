@@ -1,20 +1,26 @@
-# Assessment status (15 mandatory)
-| # | Area | Starter included | Additional work before claiming full completion |
-|---|---|---|---|
-|01|Frontend|Distinctive responsive dashboard and demo interactions|Role-specific complete forms, accessibility and E2E evidence|
-|02|Backend APIs|Auth, products, quotes, policies, claims, decisions, settlement|Endorsements, renewals, appeals, pagination and full error contract|
-|03|Database|Prisma models, relations, Decimal, indexes, unique constraints|Reviewed migrations, constraints and ER evidence|
-|04|Security|JWT, role middleware, scoped policyholder lists|Refresh/revocation and complete resource-level permissions|
-|05|Premium engine|FastAPI Decimal calculation and validation|Persisted rule versions, benchmark and boundary coverage|
-|06|Analytics|Claims volume and open-age indicators|Larger synthetic dataset, benchmark and reporting|
-|07|Workflow|Submission, decision and settlement guards|Assignment, evidence completeness, appeal and transition matrix|
-|08|Integrations|Boundaries documented|Real sandbox adapters, signed webhook verification, retries and storage|
-|09|Docker|Web, API, Postgres, Redis, FastAPI|Dedicated worker, non-root hardening, health checks and secret controls|
-|10|Git governance|CI workflow baseline|Protected branches, CODEOWNERS, PR reviews and release tags|
-|11|CI/CD|API/Python test workflow|Security scans, image publishing, staging and approval release|
-|12|Testing|API validation tests and Python tests|Concurrency, expiry, duplicate and document authorization suites|
-|13|API docs|OpenAPI starter and Swagger UI|Full endpoint schemas, examples and webhook contracts|
-|14|Deployment|Docker-ready local stack|HTTPS, private DB, encrypted backups and restore drill|
-|15|Incident simulation|State and idempotency safeguards|Repro scripts, incident logs, regression evidence and recovery|
+﻿# InsureCore - Assessment Closure Tracker
 
-This is not an assertion that all acceptance criteria are complete. Clearly label mocks and limitations in any submission.
+Status meanings:
+- PARTIAL: implementation exists, but one or more acceptance criteria or evidence items remain.
+- PENDING: required implementation/evidence is not yet verified.
+- COMPLETE: all rubric criteria and evidence have been independently verified.
+
+| # | Assessment | Current status | Implemented evidence | Remaining closure work |
+|---|---|---|---|---|
+| 01 | Frontend | PARTIAL | Responsive dashboard and working local frontend | Role-specific workflows, accessibility audit and E2E tests |
+| 02 | Backend APIs | PARTIAL | Auth, products, quotes, policies, claims, evidence metadata, appeals, decisions, settlements and pagination | Endorsements, renewals, consistent error contract and endpoint coverage |
+| 03 | Database | PARTIAL | Prisma models, relations, Decimal fields, indexes and unique constraints | Reviewed migration history, ER diagram and migration test |
+| 04 | Security | PARTIAL | JWT validation, role middleware, scoped policyholder lists, input validation and security middleware | Refresh/revocation, complete resource authorization review and security scan remediation |
+| 05 | Premium engine | PARTIAL | FastAPI Decimal calculation and request validation; quote endpoint exposes rule version | Persisted rule versions, independent benchmark and boundary tests |
+| 06 | Analytics | PARTIAL | Claims analytics endpoint and health endpoint; Python tests pass | Larger synthetic dataset, benchmark and report validation |
+| 07 | Workflow | PARTIAL | Claim submission, evidence metadata, appeal, decision and settlement guards | Assignment, evidence completeness and full transition matrix |
+| 08 | Integrations | PENDING | Integration boundaries documented; external services are placeholders | Working sandbox adapters, signed webhook verification, retries and real storage |
+| 09 | Docker | PARTIAL | Five services, successful image builds, health checks and non-root Docker users | Dedicated worker, production secrets and hardened runtime configuration |
+| 10 | Git governance | PARTIAL | GitHub repository, CI workflow and CODEOWNERS file | Protected branch rules, required reviews and release tags |
+| 11 | CI/CD | PARTIAL | GitHub Actions workflow green on commit 4e41326 | Security scanning, image publishing, staging and approval-based release |
+| 12 | Testing | PARTIAL | 18 API tests and 4 analytics tests pass | E2E, concurrency, expiry, duplicate and document authorization coverage |
+| 13 | API documentation | PARTIAL | OpenAPI starter and Swagger UI | Complete endpoint schemas, examples and webhook contracts |
+| 14 | Deployment | PARTIAL | Docker-ready local stack; all five containers healthy | Public HTTPS deployment, private database, encrypted backups and restore drill |
+| 15 | Incident simulation | PARTIAL | State guards, settlement transaction and idempotency key | Reproducible incident scripts, incident log, regression and recovery evidence |
+
+No assessment is marked COMPLETE until its full acceptance criteria and evidence have been verified.
