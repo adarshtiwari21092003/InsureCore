@@ -1,0 +1,129 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  POLICYHOLDER
+  AGENT
+  UNDERWRITER
+  CLAIMS_OFFICER
+  FINANCE_OFFICER
+  ADMIN
+}
+
+enum PolicyStatus {
+  QUOTED
+  ACTIVE
+  EXPIRED
+  CANCELLED
+}
+
+enum ClaimStatus {
+  SUBMITTED
+  EVIDENCE_REQUIRED
+  IN_REVIEW
+  APPROVED
+  REJECTED
+  APPEALED
+  SETTLED
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(POLICYHOLDER)
+  policies     Policy[]
+  claims       Claim[]
+  createdAt    DateTime @default(now())
+}
+
+model Product {
+  id            String   @id @default(cuid())
+  code          String   @unique
+  name          String
+  description   String
+  basePremium   Decimal  @db.Decimal(12, 2)
+  coverageLimit Decimal  @db.Decimal(14, 2)
+  deductible    Decimal  @db.Decimal(12, 2)
+  active        Boolean  @default(true)
+  policies      Policy[]
+  createdAt     DateTime @default(now())
+}
+
+model Policy {
+  id            String       @id @default(cuid())
+  policyNumber  String       @unique
+  userId        String
+  productId     String
+  status        PolicyStatus @default(ACTIVE)
+  premium       Decimal      @db.Decimal(12, 2)
+  coverageLimit Decimal      @db.Decimal(12, 2)
+  startDate     DateTime
+  endDate       DateTime
+  user          User         @relation(fields: [userId], references: [id])
+  product       Product      @relation(fields: [productId], references: [id])
+  claims        Claim[]
+  createdAt     DateTime     @default(now())
+
+  @@index([userId, status])
+  @@index([endDate])
+}
+
+model Claim {
+  id              String      @id @default(cuid())
+  claimNumber     String      @unique
+  policyId        String
+  claimantId      String
+  description     String
+  requestedAmount Decimal     @db.Decimal(14, 2)
+  approvedAmount  Decimal?    @db.Decimal(14, 2)
+  status          ClaimStatus @default(SUBMITTED)
+  policy          Policy      @relation(fields: [policyId], references: [id])
+  claimant        User        @relation(fields: [claimantId], references: [id])
+  evidence        Evidence[]
+  settlement      Settlement?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  @@index([policyId, status])
+}
+
+model Evidence {
+  id          String   @id @default(cuid())
+  claimId     String
+  fileName    String
+  storageKey  String
+  contentType String
+  uploadedBy  String
+  createdAt   DateTime @default(now())
+  claim       Claim    @relation(fields: [claimId], references: [id])
+}
+
+model Settlement {
+  id             String   @id @default(cuid())
+  claimId        String   @unique
+  idempotencyKey String   @unique
+  amount         Decimal  @db.Decimal(14, 2)
+  reference      String   @unique
+  createdAt      DateTime @default(now())
+  claim          Claim    @relation(fields: [claimId], references: [id])
+}
+
+model AuditEvent {
+  id         String   @id @default(cuid())
+  actorId    String?
+  action     String
+  entityType String
+  entityId   String
+  metadata   Json
+  createdAt  DateTime @default(now())
+
+  @@index([entityType, entityId, createdAt])
+}

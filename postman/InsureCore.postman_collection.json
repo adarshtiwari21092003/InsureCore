@@ -1,0 +1,39 @@
+{
+  "info": {
+    "name": "InsureCore API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:4005/health"
+      }
+    },
+    {
+      "name": "Products",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:4005/api/v1/products"
+      }
+    },
+    {
+      "name": "Login",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"admin@insurecore.demo\", \"password\": \"InsureCore-Demo-2026!\"}"
+        },
+        "url": "http://localhost:4005/api/v1/auth/login"
+      }
+    }
+  ]
+}

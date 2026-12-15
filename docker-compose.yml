@@ -1,0 +1,29 @@
+﻿services:
+ postgres:
+  image: postgres:16-alpine
+  environment: {POSTGRES_USER: insurecore, POSTGRES_PASSWORD: insurecore_dev, POSTGRES_DB: insurecore}
+  ports: ["5438:5432"]
+  volumes: ["insurecore_pg:/var/lib/postgresql/data"]
+  healthcheck: {test: ["CMD-SHELL","pg_isready -U insurecore -d insurecore"], interval: 5s, timeout: 5s, retries: 15}
+ redis:
+  image: redis:7-alpine
+  ports: ["6383:6379"]
+ api:
+  build: ./apps/api
+  environment:
+   DATABASE_URL: postgresql://insurecore:insurecore_dev@postgres:5432/insurecore?schema=public
+   JWT_SECRET: ${JWT_SECRET:-local-only-change-me}
+   API_PORT: 4005
+   WEB_ORIGIN: http://localhost:3005
+  ports: ["4005:4005"]
+  depends_on: {postgres: {condition: service_healthy}}
+ web:
+  build: ./apps/web
+  ports: ["3005:3005"]
+  depends_on: [api]
+ analytics:
+  build: ./services/analytics
+  ports: ["8007:8007"]
+volumes:
+ insurecore_pg:
+
