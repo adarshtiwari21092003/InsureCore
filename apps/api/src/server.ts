@@ -1,7 +1,7 @@
 import type { Prisma } from "@prisma/client";
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { spec } from "./openapi";
-import "dotenv/config";import express from "express";import cors from "cors";import helmet from "helmet";import rateLimit from "express-rate-limit";import bcrypt from "bcryptjs";import jwt from "jsonwebtoken";import {z} from "zod";import swaggerUi from "swagger-ui-express";import {prisma} from "./db";import {auth,roles} from "./auth";
+if (process.env.CF_WORKER !== "true") { require("dotenv").config({ path: "../../.env" }); }import express from "express";import cors from "cors";import helmet from "helmet";import rateLimit from "express-rate-limit";import bcrypt from "bcryptjs";import jwt from "jsonwebtoken";import {z} from "zod";import swaggerUi from "swagger-ui-express";import {prisma} from "./db";import {auth,roles} from "./auth";
 const JWT_SECRET=process.env.JWT_SECRET;if(!JWT_SECRET||JWT_SECRET.length<32)throw new Error("JWT_SECRET must be configured with at least 32 characters");const app=express();app.use(helmet());app.use(cors({origin:process.env.WEB_ORIGIN||"http://localhost:3005"}));app.use(express.json({limit:"1mb",verify:(req,res,buf)=>{(req as express.Request & {rawBody?:Buffer}).rawBody=Buffer.from(buf)}}));app.use(rateLimit({windowMs:60000,max:120}));
 app.post("/api/v1/integrations/webhooks/:provider",async(req,res)=>{
   const secret=process.env.WEBHOOK_SECRET;

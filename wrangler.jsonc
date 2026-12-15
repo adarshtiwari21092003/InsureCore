@@ -1,0 +1,15 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "insurecore-api",
+  "main": "apps/api/src/worker.js",
+  "compatibility_date": "2026-12-16",
+  "compatibility_flags": [
+    "nodejs_compat",
+    "nodejs_compat_populate_process_env"
+  ],
+  "vars": {
+    "CF_WORKER": "true",
+    "NODE_ENV": "production",
+    "WEB_ORIGIN": "https://insurecore-6z1nlt7ks-adarshtiwari21092003.vercel.app"
+  }
+}
