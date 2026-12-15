@@ -1,5 +1,6 @@
 import request from "supertest";
 import jwt from "jsonwebtoken";
+import { createHmac } from "node:crypto";
 
 jest.mock("./db", () => {
   const txMocks = {
@@ -19,6 +20,7 @@ jest.mock("./db", () => {
 
   return {
     prisma: {
+      webhookEvent: { create: jest.fn() },
       policy: {
         findMany: jest.fn(),
         count: jest.fn()
@@ -450,5 +452,92 @@ describe("Claim settlements", () => {
 
     expect(r.status).toBe(409);
     expect(r.body.error).toMatch(/Already settled|duplicate/i);
+  });
+});
+
+describe("Signed webhook integration", () => {
+  const secret = "insurecore-webhook-test-secret-2026-123456";
+  const provider = "test-provider";
+  const rawBody = JSON.stringify({ type: "policy.updated", id: "evt-100" });
+
+  const signedRequest = (eventId = "evt-100", timestamp = Math.floor(Date.now() / 1000)) => {
+    const signature = createHmac("sha256", secret)
+      .update(String(timestamp) + ".")
+      .update(rawBody)
+      .digest("hex");
+
+    return request(app)
+      .post(`/api/v1/integrations/webhooks/${provider}`)
+      .set("Content-Type", "application/json")
+      .set("x-webhook-id", eventId)
+      .set("x-webhook-timestamp", String(timestamp))
+      .set("x-webhook-signature", `sha256=${signature}`)
+      .send(rawBody);
+  };
+
+  beforeAll(() => {
+    process.env.WEBHOOK_SECRET = secret;
+  });
+
+  afterAll(() => {
+    delete process.env.WEBHOOK_SECRET;
+  });
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    db.webhookEvent.create.mockResolvedValue({ id: "webhook-1" });
+  });
+
+  it("accepts a valid signed event and stores its hash", async () => {
+    const r = await signedRequest();
+
+    expect(r.status).toBe(202);
+    expect(r.body.status).toBe("accepted");
+    expect(db.webhookEvent.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        provider,
+        eventId: "evt-100",
+        payloadHash: expect.stringMatching(/^[a-f0-9]{64}$/)
+      })
+    });
+  });
+
+  it("rejects an invalid signature", async () => {
+    const r = await request(app)
+      .post(`/api/v1/integrations/webhooks/${provider}`)
+      .set("Content-Type", "application/json")
+      .set("x-webhook-id", "evt-bad")
+      .set("x-webhook-timestamp", String(Math.floor(Date.now() / 1000)))
+      .set("x-webhook-signature", `sha256=${"0".repeat(64)}`)
+      .send(rawBody);
+
+    expect(r.status).toBe(401);
+    expect(db.webhookEvent.create).not.toHaveBeenCalled();
+  });
+
+  it("rejects an expired timestamp", async () => {
+    const oldTimestamp = Math.floor(Date.now() / 1000) - 600;
+    const r = await signedRequest("evt-old", oldTimestamp);
+
+    expect(r.status).toBe(401);
+    expect(db.webhookEvent.create).not.toHaveBeenCalled();
+  });
+
+  it("rejects missing signature headers", async () => {
+    const r = await request(app)
+      .post(`/api/v1/integrations/webhooks/${provider}`)
+      .send({ type: "policy.updated" });
+
+    expect(r.status).toBe(400);
+    expect(db.webhookEvent.create).not.toHaveBeenCalled();
+  });
+
+  it("rejects duplicate provider event IDs", async () => {
+    db.webhookEvent.create.mockRejectedValueOnce({ code: "P2002" });
+
+    const r = await signedRequest("evt-duplicate");
+
+    expect(r.status).toBe(409);
+    expect(r.body.error).toMatch(/Duplicate/i);
   });
 });

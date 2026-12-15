@@ -1,4 +1,4 @@
-﻿export const spec = {
+export const spec = {
   openapi: "3.0.3",
   info: {
     title: "InsureCore Insurance Management API",
@@ -15,7 +15,8 @@
     { name: "Quotes" },
     { name: "Policies" },
     { name: "Claims" },
-    { name: "Audit" }
+    { name: "Audit" },
+    { name: "Integrations" }
   ],
   components: {
     securitySchemes: {
@@ -444,7 +445,70 @@
         }
       }
     },
-    "/api/v1/audit": {
+    "/api/v1/integrations/webhooks/{provider}": {
+      post: {
+        tags: ["Integrations"],
+        summary: "Receive a signed provider webhook",
+        description: "Verifies an HMAC-SHA256 signature before accepting an event. The signature is sha256=<hex HMAC> over the UTF-8 string <timestamp>.<raw request body>, using WEBHOOK_SECRET. Timestamp must be Unix seconds within 5 minutes of server time. Duplicate provider/event IDs return HTTP 409. This endpoint records the event receipt and payload hash; downstream provider processing is not implemented.",
+        parameters: [
+          {
+            name: "provider",
+            in: "path",
+            required: true,
+            schema: {
+              type: "string",
+              pattern: "^[a-z0-9][a-z0-9_-]{0,49}$"
+            }
+          },
+          {
+            name: "x-webhook-id",
+            in: "header",
+            required: true,
+            schema: { type: "string" },
+            description: "Unique event ID supplied by the provider."
+          },
+          {
+            name: "x-webhook-timestamp",
+            in: "header",
+            required: true,
+            schema: {
+              type: "string",
+              pattern: "^[0-9]{10}$"
+            },
+            description: "Unix timestamp in seconds."
+          },
+          {
+            name: "x-webhook-signature",
+            in: "header",
+            required: true,
+            schema: {
+              type: "string",
+              pattern: "^sha256=[a-fA-F0-9]{64}$"
+            },
+            description: "HMAC-SHA256 signature in sha256=<hex> format."
+          }
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                additionalProperties: true
+              }
+            }
+          }
+        },
+        responses: {
+          "202": { description: "Signed event accepted and receipt recorded" },
+          "400": { description: "Missing required headers, invalid provider or invalid request body" },
+          "401": { description: "Invalid signature or expired timestamp" },
+          "409": { description: "Duplicate provider event ID" },
+          "500": { description: "Failed to record webhook event" },
+          "503": { description: "Webhook signing secret is not configured" }
+        }
+      }
+    },    "/api/v1/audit": {
       get: {
         tags: ["Audit"],
         summary: "List recent audit events",

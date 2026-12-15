@@ -1,4 +1,4 @@
-﻿services:
+services:
   postgres:
     image: postgres:16-alpine
     environment:
@@ -32,6 +32,7 @@
     environment:
       DATABASE_URL: postgresql://insurecore:insurecore_dev@postgres:5432/insurecore?schema=public
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set in root .env}
+      WEBHOOK_SECRET: ${WEBHOOK_SECRET:?WEBHOOK_SECRET must be set in root .env}
       API_PORT: 4005
       WEB_ORIGIN: http://localhost:3005
     ports:
