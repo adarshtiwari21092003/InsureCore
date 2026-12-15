@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState } from "react";
 import {
@@ -77,22 +77,33 @@ export default function Home() {
     if (!token) return;
     setLoading(true);
     setError("");
+
     try {
-      const [p, po, c, a] = await Promise.all([
+      const [p, po, c] = await Promise.all([
         api("/api/v1/products"),
         api("/api/v1/policies"),
-        api("/api/v1/claims"),
-        api("/api/v1/audit")
+        api("/api/v1/claims")
       ]);
+
       setProducts(asList(p));
       setPolicies(asList(po));
       setClaims(asList(c));
-      setAudit(asList(a));
+
+      if (user?.role === "ADMIN") {
+        const a = await api("/api/v1/audit");
+        setAudit(asList(a));
+      } else {
+        setAudit([]);
+      }
+
       if (!productId && asList(p).length) {
         setProductId(asList(p)[0].id);
         setPremium(String(asList(p)[0].basePremium));
       }
-      if (!claimPolicy && asList(po).length) setClaimPolicy(asList(po)[0].id);
+
+      if (!claimPolicy && asList(po).length) {
+        setClaimPolicy(asList(po)[0].id);
+      }
     } catch (e: any) {
       setError(e.message || "Unable to load application data.");
     } finally {
@@ -361,5 +372,3 @@ export default function Home() {
     </div>
   );
 }
-
-
