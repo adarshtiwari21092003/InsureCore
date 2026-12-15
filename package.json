@@ -8,11 +8,16 @@
     "scripts": {
         "dev": "concurrently -n web,api \"npm run dev -w @insurecore/web\" \"npm run dev -w @insurecore/api\"",
         "test": "npm test -w @insurecore/api",
-        "build": "npm run build -w @insurecore/web && npm run build -w @insurecore/api"
+        "build": "npm run build -w @insurecore/web && npm run build -w @insurecore/api",
+        "postinstall": "node scripts/patch-iconv-lite.cjs"
     },
     "devDependencies": {
         "concurrently": "^9.1.2",
+        "patch-package": "^8.0.1",
         "typescript": "^5.7.3",
         "wrangler": "^4.173.1"
+    },
+    "overrides": {
+        "iconv-lite": "0.7.0"
     }
 }
