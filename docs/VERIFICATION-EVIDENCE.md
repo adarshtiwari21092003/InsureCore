@@ -1,29 +1,32 @@
 ﻿# InsureCore - Verification Evidence
 
 Date: 2026-12-16
-Latest verified commit before this evidence update: 4e41326
+Latest repository commit inspected: 1758f51
+Commit message: feat: add signed webhook integration and verification
 
 ## Automated verification
 
 | Check | Result |
 |---|---|
-| API Jest tests | PASS - 18/18 |
-| Analytics pytest | PASS - 4/4 |
-| API production TypeScript build | PASS |
-| Docker API image build | PASS |
-| Docker Web image build | PASS |
-| Docker Analytics image build | PASS |
-| Docker services | PASS - 5/5 healthy |
-| PostgreSQL health | PASS |
-| Redis container | Running |
-| API health | HTTP 200 |
-| Analytics health | HTTP 200 |
-| Frontend | HTTP 200 |
-| Git diff check | PASS |
-| GitHub push | PASS - commit 4e41326 |
-| GitHub Actions | GREEN - confirmed by user |
+| Frontend production build | PASS - Next.js optimized production build |
+| API Jest tests | PASS - 23/23 |
+| Signed webhook tests | PASS - 5/5 (included in API total) |
+| Analytics pytest | PASS - 4/4 (previously verified) |
+| API production TypeScript build | PASS (previously verified) |
+| Docker API image build | PASS (previously verified) |
+| Docker Web image build | PASS (previously verified) |
+| Docker Analytics image build | PASS (previously verified) |
+| Docker services | PASS - 5/5 healthy (previously verified) |
+| PostgreSQL health | PASS (previously verified) |
+| Redis container | Running (previously verified) |
+| API health | HTTP 200 (previously verified) |
+| Analytics health | HTTP 200 (previously verified) |
+| Frontend local endpoint | HTTP 200 (previously verified) |
+| Git diff check | PASS - latest local verification |
+| GitHub push | PASS - commit 1758f51 on main |
+| GitHub Actions for 1758f51 | NOT YET VERIFIED |
 
-Analytics test output includes one dependency deprecation warning. This is not a test failure.
+The frontend production build, API test suite and Git diff check were rerun successfully during this verification session. Earlier infrastructure and analytics results are retained as previously observed evidence, not claimed as rerun in this session.
 
 ## Implemented and tested API capabilities
 
@@ -37,6 +40,22 @@ Analytics test output includes one dependency deprecation warning. This is not a
 - Claim approval/rejection with amount validation.
 - Claim settlement transaction and idempotency handling.
 - Audit event recording.
+- Signed webhook receipt verification using HMAC-SHA256.
+- Webhook timestamp validation and rejection of expired signatures.
+- Duplicate provider event ID rejection.
+- Webhook payload hash storage.
+
+## Signed webhook verification
+
+The webhook endpoint was tested against the running local Docker API.
+
+- Valid signed event: HTTP 202 Accepted.
+- Repeated provider event ID: HTTP 409 Conflict.
+- Invalid signature: rejected by automated test.
+- Expired timestamp: rejected by automated test.
+- Missing signature headers: rejected by automated test.
+
+The webhook implementation verifies and records event receipts. It does not yet provide provider-specific adapters, retry queues or downstream business-event processing.
 
 ## Known limitations and outstanding evidence
 
@@ -44,10 +63,11 @@ Analytics test output includes one dependency deprecation warning. This is not a
 - Full OpenAPI schemas and examples for every endpoint remain outstanding.
 - Refresh-token rotation and token revocation remain outstanding.
 - Database migration history and reviewed ER diagram remain outstanding.
-- Real external provider adapters, signed webhooks and retry handling remain outstanding.
+- Provider-specific external adapters, retry handling and downstream webhook processing remain outstanding.
 - Dedicated background worker and production deployment hardening remain outstanding.
 - Protected branch rules, release approval and image publishing remain outstanding.
 - Additional end-to-end, concurrency and recovery tests remain outstanding.
 - HTTPS, encrypted backups and restore-drill evidence remain outstanding.
+- Frontend audit data loading needs role-specific handling because the audit endpoint is ADMIN-only.
 
-This report records observed local verification. It does not claim all 15 assessments are fully complete.
+This report records observed verification. It does not claim all 15 assessments are fully complete.
