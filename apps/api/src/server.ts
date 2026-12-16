@@ -1,8 +1,31 @@
-import type { Prisma } from "@prisma/client";
+﻿import type { Prisma } from "@prisma/client";
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { spec } from "./openapi";
 if (process.env.CF_WORKER !== "true") { require("dotenv").config({ path: "../../.env" }); }import express from "express";import cors from "cors";import helmet from "helmet";import rateLimit from "express-rate-limit";import bcrypt from "bcryptjs";import jwt from "jsonwebtoken";import {z} from "zod";import {prisma} from "./db";import {auth,roles,getJwtSecret} from "./auth";
-const app=express();app.use(helmet());app.use(cors({origin:process.env.WEB_ORIGIN||"http://localhost:3005"}));app.use((req, res, next) => {
+const app=express();app.use(helmet());const allowedOrigins = (process.env.WEB_ORIGIN || "")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
+app.use(cors({
+  origin: (origin, callback) => {
+    if (!origin) return callback(null, true);
+
+    const isInsureCoreVercel =
+      /^https:\/\/insurecore(?:-[a-z0-9-]+)?-adarshtiwari21092003\.vercel\.app$/i.test(origin);
+
+    const isConfigured = allowedOrigins.includes(origin);
+    const isLocalhost = /^http:\/\/localhost:\d+$/.test(origin);
+
+    if (isInsureCoreVercel || isConfigured || isLocalhost) {
+      return callback(null, true);
+    }
+
+    return callback(new Error("Origin not allowed by CORS"));
+  },
+  methods: ["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"]
+}));app.use((req, res, next) => {
   if (!req.is("application/json")) return next();
 
   const chunks: Buffer[] = [];
@@ -140,3 +163,4 @@ app.post("/api/v1/claims/:id/settlements",auth,roles("FINANCE_OFFICER","ADMIN"),
 app.get("/api/v1/audit",auth,roles("ADMIN"),async(_q,r)=>r.json(await prisma.auditEvent.findMany({orderBy:{createdAt:"desc"},take:100})));
 app.use((_e:any,_q:any,r:any,_n:any)=>r.status(500).json({error:"Unexpected server error"}));
 if(require.main===module)app.listen(Number(process.env.API_PORT||4005),()=>console.log("InsureCore API ready"));export default app;
+
