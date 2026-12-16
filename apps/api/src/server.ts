@@ -165,3 +165,4 @@ app.use((_e:any,_q:any,r:any,_n:any)=>r.status(500).json({error:"Unexpected serv
 if(require.main===module)app.listen(Number(process.env.API_PORT||4005),()=>console.log("InsureCore API ready"));export default app;
 
 
+
