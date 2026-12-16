@@ -29,8 +29,8 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
-  const [email, setEmail] = useState("admin@gmail.com");
-  const [password, setPassword] = useState("");
+  const [email, setEmail] = useState("demo@insurecore.app");
+  const [password, setPassword] = useState("InsureCore-Demo-2026!");
 
   const [products, setProducts] = useState<any[]>([]);
   const [policies, setPolicies] = useState<any[]>([]);
@@ -285,7 +285,7 @@ export default function Home() {
           <label className="mt-4 block text-xs text-slate-400">Password</label>
           <input className={field} type="password" value={password} onChange={e=>setPassword(e.target.value)} required/>
           {error && <p className="mt-4 text-sm text-rose-300">{error}</p>}
-          <p className="mt-5 text-xs text-slate-400 text-center">Admin account: admin@gmail.com</p><button className={`${btn} mt-6 w-full`} disabled={loading}>{loading ? "Signing in..." : "Sign in"}</button>
+          <p className="mt-5 text-xs text-slate-400 text-center">PUBLIC DEMO LOGIN: demo@insurecore.app | Password: InsureCore-Demo-2026!</p><button className={`${btn} mt-6 w-full`} disabled={loading}>{loading ? "Signing in..." : "Sign in"}</button>
           <p className="mt-5 text-center text-xs text-slate-500">Educational demo environment Â· Synthetic data</p>
         </form>
       </main>
@@ -372,5 +372,6 @@ export default function Home() {
     </div>
   );
 }
+
 
 
